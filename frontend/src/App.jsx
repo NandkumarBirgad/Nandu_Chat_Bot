@@ -72,8 +72,18 @@ export default function App() {
   }, [searchQuery, loadConversations])
 
   useEffect(() => {
-    loadMemories(activeConversationId)
-  }, [activeConversationId, loadMemories])
+    let cancelled = false
+    fetchMemories(activeConversationId)
+      .then((list) => {
+        if (!cancelled) setMemories(list)
+      })
+      .catch(() => {
+        // Ignore silently on initial empty session
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [activeConversationId])
 
   // Smart auto-scroll while messages stream
   useEffect(() => {
