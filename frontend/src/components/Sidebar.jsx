@@ -8,12 +8,12 @@ import {
   Moon,
   Plus,
   Search,
-  Sparkles,
   Sun,
   Trash2,
   User,
   X,
 } from 'lucide-react'
+import profileImg from '../assets/profile-avatar.jpg'
 import { useTheme } from '../context/useTheme'
 import { getResumeUrl } from '../services/api'
 
@@ -51,10 +51,12 @@ export default function Sidebar({
     <aside className="flex h-full w-72 flex-col border-r border-slate-200 bg-slate-50 text-slate-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4 pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-            <Sparkles className="h-4 w-4" />
-          </div>
+        <div className="flex items-center gap-3">
+          <img
+            src={profileImg}
+            alt="Nandkumar Birgad"
+            className="h-11 w-11 shrink-0 rounded-full bg-white object-cover object-center shadow-sm ring-2 ring-indigo-500/30 dark:ring-indigo-400/35"
+          />
           <div>
             <p className="text-sm font-semibold leading-tight">Nandkumar AI</p>
             <p className="text-[11px] text-slate-500 dark:text-zinc-400">
