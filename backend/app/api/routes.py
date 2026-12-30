@@ -540,12 +540,22 @@ async def upload_document(
             category=category,
             document_id=resolved_doc_id,
         )
+
+        # Keep downloadable resume PDF in sync when uploading a verified resume
+        resume_updated = False
+        if category.strip().lower() == "resume" and extension == ".pdf":
+            resume_path = Path(settings.resume_path)
+            resume_path.parent.mkdir(parents=True, exist_ok=True)
+            resume_path.write_bytes(content)
+            resume_updated = True
+
         return {
             "message": "Document uploaded successfully",
             "document_id": resolved_doc_id,
             "filename": original_name,
             "chunks_created": chunk_count,
             "total_chunks": count_chunks(),
+            "resume_updated": resume_updated,
         }
     except Exception as error:
         file_path.unlink(missing_ok=True)

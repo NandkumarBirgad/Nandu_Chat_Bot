@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     @property
     def allowed_origins(self) -> list[str]:
         origins = [
-            origin.strip()
+            origin.strip().rstrip("/")
             for origin in self.frontend_origin.split(",")
             if origin.strip()
         ]

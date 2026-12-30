@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: nandu-chat-bot-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: ADMIN_UPLOAD_TOKEN
+        sync: false
+      - key: FRONTEND_ORIGIN
+        value: https://nandu-chat-bot.vercel.app
+      - key: DATABASE_URL
+        value: sqlite:///./recruitment_assistant.db
+      - key: CHROMA_PATH
+        value: ./chroma_db
+      - key: RESUME_PATH
+        value: ./knowledge_base/resume/latest_resume.pdf
+      - key: RATE_LIMIT_CHAT_PER_MINUTE
+        value: "20"
