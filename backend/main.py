@@ -34,6 +34,8 @@ def _auto_seed_knowledge_base() -> None:
                 resp = client.get(settings.resume_url.strip())
                 resp.raise_for_status()
                 data = resp.content
+            if not data.startswith(b"%PDF"):
+                raise ValueError("RESUME_URL did not return a valid PDF (check sharing permissions)")
             if 0 < len(data) <= 10 * 1024 * 1024:
                 resume_path.parent.mkdir(parents=True, exist_ok=True)
                 resume_path.write_bytes(data)
