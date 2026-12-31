@@ -14,6 +14,50 @@ _REMEMBER_PATTERN = re.compile(
     re.IGNORECASE | re.DOTALL
 )
 
+_GREETING_PATTERN = re.compile(
+    r"^(?:hi+|hello+|hey+|hlo|namaste|good\s+(?:morning|afternoon|evening)|yo)[\s!.?]*$",
+    re.IGNORECASE
+)
+
+_THANKS_PATTERN = re.compile(
+    r"^(?:thanks?|thank\s+you(?:\s+so\s+much)?|thx|ok(?:ay)?|got\s+it|great|awesome|cool|bye|goodbye)[\s!.?]*$",
+    re.IGNORECASE
+)
+
+_IDENTITY_PATTERN = re.compile(
+    r"^(?:who\s+are\s+you|what\s+(?:can\s+you\s+do|is\s+this)|help)[\s!.?]*$",
+    re.IGNORECASE
+)
+
+_OVERVIEW_PATTERN = re.compile(
+    r"\b(?:background|about\s+(?:him|nandkumar|yourself)|introduce|overview|summary|profile|why\s+should\s+we\s+hire)\b",
+    re.IGNORECASE
+)
+
+
+def maybe_direct_small_talk(question: str) -> str | None:
+    """Reply naturally to pure greetings, thanks, or assistant-identity questions."""
+    text = question.strip()
+    if _GREETING_PATTERN.match(text):
+        return (
+            "Hello! I'm Nandkumar's AI Assistant. "
+            "I can answer questions about his **education, technical skills, internship experience, "
+            "and projects** using only verified information — or help match a **Job Description**.\n\n"
+            "What would you like to know about Nandkumar?"
+        )
+    if _IDENTITY_PATTERN.match(text):
+        return (
+            "I'm Nandkumar Laxman Birgad's personal AI recruitment assistant. "
+            "Ask me about his skills, education, internship, projects, or resume — "
+            "I only answer from verified documents and never fabricate details."
+        )
+    if _THANKS_PATTERN.match(text):
+        return (
+            "You're welcome! Let me know if you'd like to explore Nandkumar's projects, "
+            "match a Job Description, or download his resume."
+        )
+    return None
+
 
 def serialize_memory(memory: Memory) -> dict:
     return {
@@ -210,6 +254,21 @@ def prepare_chat_turn(
         conversation.updated_at = utcnow()
         db.commit()
 
+    # Handle pure greetings / small talk naturally without wasting a RAG/Groq call
+    if not regenerate:
+        direct_reply = maybe_direct_small_talk(effective_question)
+        if direct_reply is not None:
+            return {
+                "conversation": conversation,
+                "question": effective_question,
+                "history": history,
+                "memories": [],
+                "evidence": [],
+                "sources": [],
+                "saved_memory": None,
+                "direct_answer": direct_reply,
+            }
+
     # Handle explicit "Remember ..." command directly without wasting a RAG/Groq call
     if not regenerate:
         note = maybe_extract_memory_command(effective_question)
@@ -239,7 +298,16 @@ def prepare_chat_turn(
             }
 
     memories = get_relevant_memories(db, owner_session_id, conversation.id)
-    evidence = retrieve(effective_question)
+
+    # Broad overview/background questions need context across all resume sections
+    if _OVERVIEW_PATTERN.search(effective_question):
+        evidence = retrieve(
+            f"{effective_question} education skills work experience internship projects",
+            top_k=8,
+            max_distance=0.95,
+        )
+    else:
+        evidence = retrieve(effective_question)
     sources = [
         {
             "source": item["source"],

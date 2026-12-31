@@ -17,6 +17,9 @@ class Settings(BaseSettings):
 
     resume_path: str = "./knowledge_base/resume/latest_resume.pdf"
 
+    # Optional direct PDF URL (e.g. set only on Render) to auto-seed on cold start
+    resume_url: str = ""
+
     rate_limit_chat_per_minute: int = 20
 
     @property
